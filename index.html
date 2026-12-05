@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Krishna Store | Online Shopping</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h2>🛒 Krishna Store</h2>
+
+        <button class="cart" onclick="showCart()">
+            🛒 Cart (<span id="cart-count">0</span>)
+        </button>
+    </header>
+
+    <!-- SEARCH BAR -->
+    <section class="search-section">
+        <input
+            type="text"
+            id="search-input"
+            placeholder="Search products..."
+            oninput="searchProducts()"
+        >
+    </section>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <h1>Welcome to Krishna Store</h1>
+
+        <p>Your Daily Needs, One Click Away!</p>
+
+        <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">
+            Shop Now
+        </button>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="products" id="products">
+
+        <h2>Our Products</h2>
+
+        <div id="product-list"></div>
+
+    </section>
+
+    <!-- SHOPPING CART -->
+    <section class="cart-section" id="cart-section">
+
+        <h2>My Shopping Cart 🛒</h2>
+
+        <div id="cart-items">
+            Your cart is empty.
+        </div>
+
+        <h3 id="cart-total">Total: ₹0</h3>
+
+        <button id="checkout-btn" onclick="checkout()">
+            Proceed to Checkout
+        </button>
+
+    </section>
+    <!-- CHECKOUT PAGE -->
+<section class="checkout-section" id="checkout-section">
+
+    <h2>Customer Details</h2>
+
+    <form id="checkout-form">
+
+        <input type="text" id="customer-name"
+            placeholder="Full Name" required>
+
+        <input type="tel" id="customer-phone"
+            placeholder="Mobile Number" required
+            pattern="[0-9]{10}">
+
+        <textarea id="customer-address"
+            placeholder="Full Delivery Address"
+            required></textarea>
+
+        <button type="submit">Place Order</button>
+
+    </form>
+
+</section>
+
+    <!-- FOOTER -->
+    <footer>
+        <h3>Krishna Store</h3>
+
+        <p>Your Trusted Online General Store</p>
+
+        <p>© 2026 Krishna Store. All Rights Reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
