@@ -1,0 +1,1056 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Krishna Store | Admin</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #172554;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h2 span { color: #facc15; }
+
+main { padding: 25px 5%; }
+
+button { cursor: pointer; }
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* LOGIN */
+
+#login-section {
+    max-width: 400px;
+    margin: 65px auto;
+    padding: 28px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px #00000012;
+}
+
+#login-section h2 {
+    margin-bottom: 10px;
+}
+
+#login-section p {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.login-form {
+    display: grid;
+    gap: 14px;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.login-btn {
+    background: #172554;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+#login-message {
+    margin-top: 15px;
+    color: #dc2626;
+    font-size: 14px;
+}
+
+/* DASHBOARD */
+
+#dashboard-section {
+    display: none;
+}
+
+.logout-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.welcome { margin-bottom: 25px; }
+.welcome h1 { margin-bottom: 8px; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.stat-card, .panel {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+.stat-card p {
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 { font-size: 27px; }
+
+.panel { margin-top: 30px; }
+.panel h2 { margin-bottom: 18px; }
+
+.product-form {
+    display: grid;
+    gap: 13px;
+}
+
+.product-form input,
+.product-form textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.product-form textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.image-label {
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+#product-image {
+    background: #f8fafc;
+}
+
+#image-preview {
+    display: none;
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid #cbd5e1;
+}
+
+.add-btn, .refresh, .update-btn {
+    background: #facc15;
+    color: #172554;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.message {
+    padding: 12px 0;
+    color: #64748b;
+}
+
+.orders, .products-panel {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #172554;
+    color: white;
+}
+
+.refresh { margin-bottom: 15px; }
+
+.status-select, .stock-input {
+    padding: 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+    color: #172554;
+}
+
+.stock-input { width: 85px; }
+
+.stock-ok {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.stock-out {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+.status-message {
+    font-size: 12px;
+    margin-top: 5px;
+    color: #64748b;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+@media(max-width: 500px) {
+    main { padding: 20px 4%; }
+    .stat-card { padding: 16px; }
+    .stat-card h2 { font-size: 23px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🛒 KRISHNA <span>STORE</span></h2>
+    <div>
+        <span id="header-label">Admin Login</span>
+        <button
+            id="logout-btn"
+            class="logout-btn"
+            style="display:none"
+            onclick="logout()">
+            Logout
+        </button>
+    </div>
+</header>
+
+<main>
+
+<!-- ADMIN LOGIN -->
+
+<section id="login-section">
+
+    <h2>🔐 Admin Login</h2>
+    <p>Login to manage Krishna Store.</p>
+
+    <form id="login-form" class="login-form">
+
+        <input
+            type="text"
+            id="login-username"
+            placeholder="Admin Username"
+            autocomplete="username"
+            required
+        >
+
+        <input
+            type="password"
+            id="login-password"
+            placeholder="Admin Password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit" class="login-btn" id="login-btn">
+            Login
+        </button>
+
+    </form>
+
+    <p id="login-message"></p>
+
+</section>
+
+<!-- ADMIN DASHBOARD -->
+
+<section id="dashboard-section">
+
+    <section class="welcome">
+        <h1>Welcome, Admin!</h1>
+        <p>Manage your online store here.</p>
+    </section>
+
+    <!-- STATS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Orders</p>
+            <h2 id="total-orders">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Sales</p>
+            <h2 id="total-sales">₹0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Products</p>
+            <h2 id="total-products">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Customers</p>
+            <h2 id="total-customers">0</h2>
+        </div>
+
+    </section>
+
+    <!-- ADD PRODUCT -->
+
+    <section class="panel">
+
+        <h2>➕ Add New Product</h2>
+
+        <form id="product-form" class="product-form">
+
+            <input type="text" id="product-name"
+            placeholder="Product Name" required>
+
+            <input type="number" id="product-price"
+            placeholder="Product Price (₹)"
+            min="0" step="0.01" required>
+
+            <textarea id="product-description"
+            placeholder="Product Description"></textarea>
+
+            <label class="image-label" for="product-image">
+                📸 Select Product Photo
+            </label>
+
+            <input
+                type="file"
+                id="product-image"
+                accept="image/*"
+            >
+
+            <img id="image-preview" alt="Product image preview">
+
+            <p id="image-message" class="status-message">
+                Choose a product photo from your phone.
+            </p>
+
+            <input type="text" id="product-category"
+            placeholder="Category">
+
+            <input type="number" id="product-stock"
+            placeholder="Available Stock"
+            min="0" step="1" value="10" required>
+
+            <button type="submit" class="add-btn" id="add-btn">
+                Add Product
+            </button>
+
+        </form>
+
+        <p id="product-message" class="message"></p>
+
+    </section>
+
+    <!-- STOCK MANAGEMENT -->
+
+    <section class="panel products-panel">
+
+        <h2>📦 Product Stock Management</h2>
+
+        <button class="refresh" onclick="loadDashboard()">
+            Refresh Products
+        </button>
+
+        <p id="stock-message" class="message">
+            Loading products...
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Current Stock</th>
+                    <th>Status</th>
+                    <th>Update Stock</th>
+                </tr>
+            </thead>
+
+            <tbody id="product-list"></tbody>
+        </table>
+
+    </section>
+
+    <!-- ORDER MANAGEMENT -->
+
+    <section class="panel orders">
+
+        <h2>📋 Order Management</h2>
+
+        <button class="refresh" onclick="loadDashboard()">
+            Refresh Orders
+        </button>
+
+        <p id="status" class="message">Loading orders...</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Product</th>
+                    <th>Total</th>
+                    <th>Date & Time</th>
+                    <th>Order Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="order-list"></tbody>
+        </table>
+
+    </section>
+
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 Krishna Store. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+const API_URL = "https://krishna-store.onrender.com";
+const TOKEN_KEY = "krishna_admin_token";
+
+const ORDER_STATUSES = [
+    "Pending",
+    "Confirmed",
+    "Processing",
+    "Shipped",
+    "Delivered",
+    "Cancelled"
+];
+
+let previewUrl = null;
+
+function getToken() {
+    return sessionStorage.getItem(TOKEN_KEY);
+}
+
+// AUTHENTICATED API REQUEST
+async function adminFetch(url, options = {}) {
+
+    const headers = new Headers(options.headers || {});
+    headers.set("Authorization", "Bearer " + getToken());
+
+    return fetch(url, {
+        ...options,
+        headers
+    });
+}
+
+// SHOW LOGIN
+function showLogin() {
+
+    document.getElementById("login-section").style.display = "block";
+    document.getElementById("dashboard-section").style.display = "none";
+    document.getElementById("logout-btn").style.display = "none";
+    document.getElementById("header-label").textContent = "Admin Login";
+
+}
+
+// SHOW DASHBOARD
+function showDashboard() {
+
+    document.getElementById("login-section").style.display = "none";
+    document.getElementById("dashboard-section").style.display = "block";
+    document.getElementById("logout-btn").style.display = "inline-block";
+    document.getElementById("header-label").textContent = "Admin Dashboard";
+
+}
+
+// LOGOUT
+function logout() {
+
+    sessionStorage.removeItem(TOKEN_KEY);
+
+    document.getElementById("login-password").value = "";
+    document.getElementById("login-message").textContent = "";
+
+    showLogin();
+
+}
+
+// LOGIN FORM
+document.getElementById("login-form")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const button = document.getElementById("login-btn");
+    const message = document.getElementById("login-message");
+
+    const username = document.getElementById("login-username").value.trim();
+    const password = document.getElementById("login-password").value;
+
+    button.disabled = true;
+    button.textContent = "Logging in...";
+    message.textContent = "";
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/api/admin/login",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username,
+                    password
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Login failed");
+        }
+
+        sessionStorage.setItem(TOKEN_KEY, result.token);
+
+        document.getElementById("login-password").value = "";
+
+        showDashboard();
+        await loadDashboard();
+
+    } catch (error) {
+
+        message.textContent = "❌ " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Login";
+
+    }
+
+});
+
+// HANDLE EXPIRED TOKEN
+function handleUnauthorized() {
+
+    sessionStorage.removeItem(TOKEN_KEY);
+    showLogin();
+
+    document.getElementById("login-message").textContent =
+        "Session expired. Please login again.";
+
+}
+
+// IMAGE PREVIEW
+const imageInput = document.getElementById("product-image");
+const imagePreview = document.getElementById("image-preview");
+const imageMessage = document.getElementById("image-message");
+
+imageInput.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    imagePreview.style.display = "none";
+
+    if (!file) {
+        imageMessage.textContent = "No photo selected.";
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        this.value = "";
+        imageMessage.textContent = "Please select an image file.";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        this.value = "";
+        imageMessage.textContent = "Image must be smaller than 5 MB.";
+        return;
+    }
+
+    previewUrl = URL.createObjectURL(file);
+    imagePreview.src = previewUrl;
+    imagePreview.style.display = "block";
+
+    imageMessage.textContent = "Selected: " + file.name;
+
+});
+
+// LOAD DASHBOARD
+async function loadDashboard() {
+
+    const status = document.getElementById("status");
+    const orderList = document.getElementById("order-list");
+    const stockMessage = document.getElementById("stock-message");
+
+    status.textContent = "Loading orders...";
+    stockMessage.textContent = "Loading products...";
+
+    orderList.innerHTML = "";
+    document.getElementById("product-list").innerHTML = "";
+
+    try {
+
+        const [orderResponse, productResponse] = await Promise.all([
+            adminFetch(API_URL + "/api/orders"),
+            fetch(API_URL + "/api/products")
+        ]);
+
+        if (orderResponse.status === 401 || orderResponse.status === 403) {
+            handleUnauthorized();
+            return;
+        }
+
+        if (!orderResponse.ok || !productResponse.ok) {
+            throw new Error("Unable to load dashboard data");
+        }
+
+        const orders = await orderResponse.json();
+        const products = await productResponse.json();
+
+        const sales = orders.reduce(
+            (sum, order) => sum + Number(order.total || 0), 0
+        );
+
+        const customers = new Set(
+            orders.map(order => order.phone)
+        );
+
+        document.getElementById("total-orders").textContent = orders.length;
+        document.getElementById("total-sales").textContent = "₹" + sales;
+        document.getElementById("total-products").textContent = products.length;
+        document.getElementById("total-customers").textContent = customers.size;
+
+        renderProducts(products);
+        stockMessage.textContent = "Products loaded successfully!";
+
+        if (orders.length === 0) {
+            status.textContent = "No orders found.";
+            return;
+        }
+
+        status.textContent = "Orders loaded successfully!";
+
+        orders.forEach(order => {
+
+            const row = document.createElement("tr");
+
+            const date = order.createdAt
+                ? new Date(order.createdAt).toLocaleString("en-IN", {
+                    dateStyle: "medium",
+                    timeStyle: "short"
+                })
+                : "Not available";
+
+            const productNames = (order.items || [])
+                .map(item => `${item.name} × ${item.quantity}`)
+                .join(", ");
+
+            const values = [
+                order.customer,
+                order.phone,
+                productNames,
+                "₹" + order.total,
+                date
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
+
+            const statusCell = document.createElement("td");
+            const select = document.createElement("select");
+
+            select.className = "status-select";
+
+            ORDER_STATUSES.forEach(statusName => {
+                const option = document.createElement("option");
+                option.value = statusName;
+                option.textContent = statusName;
+                select.appendChild(option);
+            });
+
+            const currentStatus =
+                ORDER_STATUSES.includes(order.status)
+                ? order.status
+                : "Pending";
+
+            select.value = currentStatus;
+
+            const message = document.createElement("p");
+            message.className = "status-message";
+
+            select.addEventListener("change", async () => {
+
+                const newStatus = select.value;
+
+                select.disabled = true;
+                message.textContent = "Updating...";
+
+                try {
+
+                    const response = await adminFetch(
+                        API_URL + "/api/orders/" +
+                        encodeURIComponent(order._id) + "/status",
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                status: newStatus
+                            })
+                        }
+                    );
+
+                    if (response.status === 401 || response.status === 403) {
+                        handleUnauthorized();
+                        return;
+                    }
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.message || "Status update failed");
+                    }
+
+                    message.textContent = "✅ Status updated!";
+                    order.status = newStatus;
+
+                } catch (error) {
+
+                    select.value = currentStatus;
+                    message.textContent = "❌ " + error.message;
+
+                } finally {
+                    select.disabled = false;
+                }
+
+            });
+
+            statusCell.appendChild(select);
+            statusCell.appendChild(message);
+            row.appendChild(statusCell);
+            orderList.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        console.error("Dashboard Error:", error);
+        status.textContent = "Unable to connect to backend.";
+        stockMessage.textContent = "Unable to load products.";
+
+    }
+
+}
+
+// RENDER PRODUCTS AND STOCK
+function renderProducts(products) {
+
+    const list = document.getElementById("product-list");
+    list.innerHTML = "";
+
+    if (!products.length) {
+        document.getElementById("stock-message").textContent =
+            "No products found.";
+        return;
+    }
+
+    products.forEach(product => {
+
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = product.name;
+
+        const priceCell = document.createElement("td");
+        priceCell.textContent = "₹" + product.price;
+
+        const currentStock = Number(product.stock ?? 0);
+
+        const stockCell = document.createElement("td");
+        stockCell.textContent = currentStock;
+
+        const stockStatus = document.createElement("td");
+        stockStatus.textContent =
+            currentStock === 0 ? "Out of Stock" : "In Stock";
+
+        stockStatus.className =
+            currentStock === 0 ? "stock-out" : "stock-ok";
+
+        const updateCell = document.createElement("td");
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.step = "1";
+        input.value = currentStock;
+        input.className = "stock-input";
+
+        const button = document.createElement("button");
+        button.textContent = "Update";
+        button.className = "update-btn";
+
+        const message = document.createElement("p");
+        message.className = "status-message";
+
+        button.addEventListener("click", async () => {
+
+            const newStock = Number(input.value);
+
+            if (!Number.isInteger(newStock) || newStock < 0) {
+                message.textContent = "Enter valid stock!";
+                return;
+            }
+
+            button.disabled = true;
+            message.textContent = "Updating...";
+
+            try {
+
+                const response = await adminFetch(
+                    API_URL + "/api/products/" +
+                    encodeURIComponent(product.id),
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            stock: newStock
+                        })
+                    }
+                );
+
+                if (response.status === 401 || response.status === 403) {
+                    handleUnauthorized();
+                    return;
+                }
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "Stock update failed");
+                }
+
+                product.stock = result.product.stock;
+                stockCell.textContent = product.stock;
+
+                stockStatus.textContent =
+                    product.stock === 0 ? "Out of Stock" : "In Stock";
+
+                stockStatus.className =
+                    product.stock === 0 ? "stock-out" : "stock-ok";
+
+                input.value = product.stock;
+                message.textContent = "✅ Stock updated!";
+
+            } catch (error) {
+
+                message.textContent = "❌ " + error.message;
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+
+        });
+
+        updateCell.appendChild(input);
+        updateCell.appendChild(button);
+        updateCell.appendChild(message);
+
+        row.appendChild(nameCell);
+        row.appendChild(priceCell);
+        row.appendChild(stockCell);
+        row.appendChild(stockStatus);
+        row.appendChild(updateCell);
+
+        list.appendChild(row);
+
+    });
+
+}
+
+// ADD PRODUCT WITH IMAGE UPLOAD
+document.getElementById("product-form")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("product-message");
+    const button = document.getElementById("add-btn");
+
+    const name = document.getElementById("product-name").value.trim();
+    const price = Number(document.getElementById("product-price").value);
+
+    const description =
+        document.getElementById("product-description").value.trim();
+
+    const imageFile =
+        document.getElementById("product-image").files[0];
+
+    const category =
+        document.getElementById("product-category").value.trim() || "General";
+
+    const stock = Number(document.getElementById("product-stock").value);
+
+    if (
+        !name ||
+        !Number.isFinite(price) ||
+        price < 0 ||
+        !Number.isInteger(stock) ||
+        stock < 0
+    ) {
+        message.textContent = "Please enter valid product details.";
+        return;
+    }
+
+    if (imageFile) {
+
+        if (!imageFile.type.startsWith("image/")) {
+            message.textContent = "Please select a valid image.";
+            return;
+        }
+
+        if (imageFile.size > 5 * 1024 * 1024) {
+            message.textContent = "Image must be smaller than 5 MB.";
+            return;
+        }
+
+    }
+
+    const formData = new FormData();
+
+    formData.append("name", name);
+    formData.append("price", price);
+    formData.append("description", description);
+    formData.append("category", category);
+    formData.append("stock", stock);
+
+    if (imageFile) {
+        formData.append("image", imageFile);
+    }
+
+    button.disabled = true;
+    button.textContent = imageFile ? "Uploading Image..." : "Saving Product...";
+
+    message.textContent = imageFile
+        ? "Uploading product image. Please wait..."
+        : "Saving product...";
+
+    try {
+
+        const response = await adminFetch(
+            API_URL + "/api/products",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Product could not be added");
+        }
+
+        message.textContent = "✅ Product and image saved successfully!";
+
+        this.reset();
+        document.getElementById("product-stock").value = 10;
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        imagePreview.removeAttribute("src");
+        imagePreview.style.display = "none";
+        imageMessage.textContent = "Choose a product photo from your phone.";
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        console.error("Add Product Error:", error);
+        message.textContent = "❌ " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Add Product";
+
+    }
+
+});
+
+// INITIAL CHECK
+if (getToken()) {
+    showDashboard();
+    loadDashboard();
+} else {
+    showLogin();
+}
+
+</script>
+
+</body>
+</html>
