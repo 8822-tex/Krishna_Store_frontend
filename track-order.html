@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Order | Krishna Store</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #172554, #4c1d95);
+    padding: 25px 15px;
+    color: #222;
+}
+
+.container {
+    max-width: 600px;
+    margin: 35px auto;
+    background: white;
+    padding: 28px;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.2);
+}
+
+h1 {
+    color: #172554;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2563eb, #6d28d9);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+}
+
+.message {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 14px;
+    color: #dc2626;
+}
+
+.result {
+    display: none;
+    margin-top: 25px;
+}
+
+.order-info {
+    background: #f3f4f6;
+    padding: 16px;
+    border-radius: 10px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #eff6ff;
+    text-align: center;
+}
+
+.status h2 {
+    color: #1d4ed8;
+    margin-top: 8px;
+}
+
+.timeline {
+    margin-top: 25px;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    color: #999;
+    border-bottom: 1px solid #eee;
+}
+
+.circle {
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.step.done {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.step.done .circle {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: white;
+}
+
+.cancelled {
+    color: #dc2626;
+    font-weight: bold;
+    text-align: center;
+    padding: 15px;
+    background: #fef2f2;
+    border-radius: 10px;
+}
+
+.back {
+    display: block;
+    text-align: center;
+    margin-top: 22px;
+    color: #2563eb;
+    text-decoration: none;
+}
+
+@media(max-width: 480px) {
+    .container {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📦 Track Your Order</h1>
+
+    <p class="subtitle">
+        Krishna Store - Order Tracking
+    </p>
+
+    <form id="trackingForm">
+
+        <label>Order ID</label>
+        <input
+            type="text"
+            id="orderId"
+            placeholder="Enter your Order ID"
+            required
+        >
+
+        <label>Phone Number</label>
+        <input
+            type="tel"
+            id="phone"
+            placeholder="Enter your order phone number"
+            required
+        >
+
+        <button type="submit" id="trackBtn">
+            Track My Order
+        </button>
+
+    </form>
+
+    <div class="message" id="message"></div>
+
+    <div class="result" id="result">
+
+        <div class="order-info" id="orderInfo"></div>
+
+        <div class="status">
+            Current Order Status
+            <h2 id="currentStatus"></h2>
+        </div>
+
+        <div class="timeline" id="timeline"></div>
+
+    </div>
+
+    <a href="index.html" class="back">
+        ← Back to Store
+    </a>
+
+</div>
+
+<script>
+const API = "https://krishna-store.onrender.com";
+
+const form = document.getElementById("trackingForm");
+const message = document.getElementById("message");
+const result = document.getElementById("result");
+const trackBtn = document.getElementById("trackBtn");
+
+const statuses = [
+    "Pending",
+    "Confirmed",
+    "Processing",
+    "Shipped",
+    "Delivered"
+];
+
+form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const orderId = document.getElementById("orderId").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+
+    message.style.color = "#555";
+    message.textContent = "Checking your order...";
+    result.style.display = "none";
+    trackBtn.disabled = true;
+    trackBtn.textContent = "Please wait...";
+
+    try {
+        const response = await fetch(
+            API + "/api/orders/track",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    orderId,
+                    phone
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Order not found");
+        }
+
+        showOrder(data.order);
+
+        message.textContent = "";
+        result.style.display = "block";
+
+    } catch(error) {
+        message.style.color = "#dc2626";
+        message.textContent = error.message;
+    }
+
+    trackBtn.disabled = false;
+    trackBtn.textContent = "Track My Order";
+});
+
+function showOrder(order) {
+
+    document.getElementById("orderInfo").innerHTML = `
+        <strong>Customer:</strong> ${escapeHTML(order.customer)}<br>
+        <strong>Order ID:</strong> ${escapeHTML(order.orderId)}<br>
+        <strong>Total:</strong> ₹${Number(order.total).toFixed(2)}<br>
+        <strong>Order Date:</strong> ${new Date(order.createdAt).toLocaleString()}<br>
+        <strong>Products:</strong><br>
+        ${order.items.map(item =>
+            `${escapeHTML(item.name)} × ${Number(item.quantity)}`
+        ).join("<br>")}
+    `;
+
+    document.getElementById("currentStatus").textContent =
+        order.status;
+
+    const timeline = document.getElementById("timeline");
+
+    if (order.status === "Cancelled") {
+        timeline.innerHTML = `
+            <div class="cancelled">
+                Your order has been cancelled.
+            </div>
+        `;
+        return;
+    }
+
+    const currentIndex = statuses.indexOf(order.status);
+
+    timeline.innerHTML = statuses.map((status, index) => `
+        <div class="step ${index <= currentIndex ? "done" : ""}">
+            <div class="circle">
+                ${index <= currentIndex ? "✓" : ""}
+            </div>
+            <span>${status}</span>
+        </div>
+    `).join("");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+</script>
+
+</body>
+</html>
